@@ -2,7 +2,7 @@
 
 Notable changes to `oh-my-harness`, organized by release.
 
-## 0.6.0 — Public release
+## 0.1.0 — Initial public release
 
 - **Multi-host native Rust runtime (`omh`):** single compiled binary dispatching
   hooks, status line, MCP server (34 tools), CLI workflows, and multi-agent

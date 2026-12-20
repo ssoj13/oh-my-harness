@@ -616,11 +616,11 @@ mod tests {
         let codex_ver = codex_cache
             .join("oh-my-harness")
             .join("oh-my-harness")
-            .join("0.6.0");
+            .join("0.1.0");
         fs::create_dir_all(&codex_ver).unwrap();
         let codex_found = scan_plugin_cache(&codex_cache);
         assert_eq!(codex_found.len(), 1);
-        assert_eq!(codex_found[0]["versions"], json!(["0.6.0"]));
+        assert_eq!(codex_found[0]["versions"], json!(["0.1.0"]));
 
         let agy_dir = fake_home
             .join(".gemini")
@@ -628,11 +628,11 @@ mod tests {
             .join("plugins")
             .join("oh-my-harness");
         fs::create_dir_all(&agy_dir).unwrap();
-        fs::write(agy_dir.join("plugin.json"), r#"{"version":"0.6.0"}"#).unwrap();
+        fs::write(agy_dir.join("plugin.json"), r#"{"version":"0.1.0"}"#).unwrap();
         let agy_found = scan_antigravity_plugins(&fake_home, Some(&exe));
         assert_eq!(agy_found.len(), 1);
         assert_eq!(agy_found[0]["root"], "antigravity");
-        assert_eq!(agy_found[0]["version"], "0.6.0");
+        assert_eq!(agy_found[0]["version"], "0.1.0");
 
         let _ = fs::remove_dir_all(&tmp);
     }

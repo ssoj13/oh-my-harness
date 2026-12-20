@@ -10,7 +10,7 @@ members = ["crates/harness-core", "crates/harness-cli"]
 resolver = "3"
 
 [workspace.package]
-version = "0.6.0"
+version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/ssoj13/oh-my-harness"

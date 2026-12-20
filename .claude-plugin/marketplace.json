@@ -5,12 +5,12 @@
   "owner": {
     "name": "ssoj13"
   },
-  "version": "0.6.0",
+  "version": "0.1.0",
   "plugins": [
     {
       "name": "oh-my-harness",
       "description": "Hooks compiled into a single Rust binary: no per-event process startup, no Node dependency.",
-      "version": "0.6.0",
+      "version": "0.1.0",
       "author": {
         "name": "ssoj13"
       },

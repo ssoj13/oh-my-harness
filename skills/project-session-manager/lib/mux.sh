@@ -187,14 +187,17 @@ psm_render_template() {
     for assignment in "$@"; do
         local key="${assignment%%=*}"
         local value="${assignment#*=}"
-        # bash 5.2 reads an unescaped & in the replacement as "the text that
-        # matched", so a PR title containing one silently reinserted the
-        # {{PLACEHOLDER}} instead of the value. Quoting the replacement is what
-        # turns that off; pre-escaping the & does not, because this same
-        # substitution consumes the escape. Verified against bash 5.2.37.
+        # Avoid `${content//"$placeholder"/"$value"}`: bash 5.2 requires quotes
+        # to suppress `&` replacement, whereas macOS bash 3.2 emits those quotes
+        # literally. Splitting into `out` handles both versions and prevents
+        # infinite loops if `value` itself contains `placeholder`.
         local placeholder="{{${key}}}"
-        # Parameter expansion handles multiline values safely.
-        content="${content//"$placeholder"/"$value"}"
+        local out="" rest="$content"
+        while [[ "$rest" == *"$placeholder"* ]]; do
+            out+="${rest%%"$placeholder"*}${value}"
+            rest="${rest#*"$placeholder"}"
+        done
+        content="${out}${rest}"
     done
 
     printf '%s\n' "$content"

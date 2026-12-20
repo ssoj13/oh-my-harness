@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill"
+  short_description: "Manage local skills - list, add, remove, search, edit, setup..."
+  default_prompt: "Use $skill to execute the Skill workflow on this project."
+policy:
+  allow_implicit_invocation: true

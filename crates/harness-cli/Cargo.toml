@@ -1,0 +1,45 @@
+[package]
+name = "harness-cli"
+description = "Native runtime binary for oh-my-harness hooks, 34-tool MCP server, status line, and 27-agent installer."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# One binary serves every hook role, dispatched by subcommand. The alternative
+# — a process per role, as the JavaScript plugins do — buys nothing here and
+# multiplies the launcher surface.
+[[bin]]
+name = "omh"
+path = "src/main.rs"
+
+[dependencies]
+harness-core = { path = "../harness-core" }
+clap = { workspace = true }
+# preserve_order: `hud install` rewrites the user's settings.json, and must
+# leave every key it does not touch exactly where the user put it.
+serde_json = { workspace = true, features = ["preserve_order"] }
+serde = { workspace = true }
+
+# MCP server. Feature set mirrors filesystem-mcp-rs minus the HTTP transport:
+# a plugin-bundled server is always spawned over stdio.
+rmcp = { version = "3.1.3", features = ["transport-io", "server", "macros"] }
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "io-std", "signal"] }
+schemars = { version = "1.2.2", features = ["derive"] }
+# RFC3339 stamps for `ask` artifact names.
+humantime = "2.4.0"
+mem-rs = { workspace = true }
+# Record ids arrive from a caller as strings and have to be parsed back. Cargo
+# unifies this with mem-rs's own uuid, so there is one type, not two.
+uuid = "1"
+# Wikipedia lookup. Blocking and small: rustls, no async runtime of its own, and
+# the MCP handlers hand it to spawn_blocking like they do SQLite.
+ureq = { version = "3", features = ["json"] }
+anyhow = "1.0"
+
+# The install matrix for 27 coding agents (config location, dialect, ownership
+# markers, backups, safe uninstall). By git rather than vendored: unlike
+# filesystem-mcp-rs this crate is not published to crates.io, so a git
+# dependency is allowed and there is no reason to fork the sources.
+# Crate name `mcp-setup-rs`, lib name `mcp_setup` - import as `mcp_setup`.
+mcp-setup-rs = { git = "https://github.com/ssoj13/mcp-setup-rs.git", branch = "main", features = ["cli"] }

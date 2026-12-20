@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ralph"
+  short_description: "Self-referential loop until task completion with..."
+  default_prompt: "Use $ralph to execute the Ralph workflow on this project."
+policy:
+  allow_implicit_invocation: true

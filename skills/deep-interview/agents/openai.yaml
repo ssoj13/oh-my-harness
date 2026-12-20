@@ -1,0 +1,6 @@
+interface:
+  display_name: "Deep Interview"
+  short_description: "Socratic deep interview with mathematical ambiguity gating..."
+  default_prompt: "Use $deep-interview to execute the Deep Interview workflow on this project."
+policy:
+  allow_implicit_invocation: true

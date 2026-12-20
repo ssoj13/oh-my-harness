@@ -1,0 +1,6 @@
+interface:
+  display_name: "Self Improve"
+  short_description: "Autonomous evolutionary code improvement engine with..."
+  default_prompt: "Use $self-improve to execute the Self Improve workflow on this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,11 @@
+{
+  "enabledPlugins": {},
+  "extraKnownMarketplaces": {
+    "oh-my-harness": {
+      "source": {
+        "source": "github",
+        "repo": "ssoj13/oh-my-harness"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ask Navigator"
+  short_description: "Shipyard's navigator — chart a foggy effort (destination..."
+  default_prompt: "Use $ask-navigator to execute the Ask Navigator workflow on this project."
+policy:
+  allow_implicit_invocation: true

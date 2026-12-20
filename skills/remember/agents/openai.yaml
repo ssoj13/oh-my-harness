@@ -1,0 +1,6 @@
+interface:
+  display_name: "Remember"
+  short_description: "Review reusable project knowledge and decide what belongs in..."
+  default_prompt: "Use $remember to execute the Remember workflow on this project."
+policy:
+  allow_implicit_invocation: true

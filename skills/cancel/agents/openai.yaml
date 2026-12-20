@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cancel"
+  short_description: "Cancel any active OMH mode (autopilot, ralph, ultragoal..."
+  default_prompt: "Use $cancel to execute the Cancel workflow on this project."
+policy:
+  allow_implicit_invocation: true

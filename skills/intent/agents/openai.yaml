@@ -1,0 +1,6 @@
+interface:
+  display_name: "Intent"
+  short_description: "Shipyard's internal requirements intake for non-engineer..."
+  default_prompt: "Use $intent to execute the Intent workflow on this project."
+policy:
+  allow_implicit_invocation: true

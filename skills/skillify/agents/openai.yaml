@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skillify"
+  short_description: "Turn a repeatable workflow from the current session into a..."
+  default_prompt: "Use $skillify to execute the Skillify workflow on this project."
+policy:
+  allow_implicit_invocation: true

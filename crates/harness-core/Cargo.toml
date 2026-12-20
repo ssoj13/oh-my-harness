@@ -1,0 +1,26 @@
+[package]
+name = "harness-core"
+description = "Hook event contracts, verdict dialects, locked state, graph runtime, and memory store for oh-my-harness."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+path = "src/harness_core.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+# RFC3339 stamps for mode state. No transitive dependencies of its own.
+humantime = "2.4.0"
+# Typed, scoped memory, shared with filesystem-mcp-rs rather than reimplemented.
+mem-rs = { workspace = true }
+anyhow = "1.0"
+
+# One Win32 call, and the only FFI in the project: `SetHandleInformation`, to
+# stop our own standard handles being inherited by processes we spawn. There is
+# no std API for it - see `handles.rs` for what it costs not to have it.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation"] }

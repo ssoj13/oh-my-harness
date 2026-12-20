@@ -1,0 +1,6 @@
+interface:
+  display_name: "Plan"
+  short_description: "Strategic planning with optional interview workflow"
+  default_prompt: "Use $plan to execute the Plan workflow on this project."
+policy:
+  allow_implicit_invocation: true

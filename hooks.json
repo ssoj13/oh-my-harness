@@ -1,0 +1,49 @@
+{
+  "oh-my-harness": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./bin/omh hook --dialect antigravity session-start",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./bin/omh hook --dialect antigravity user-prompt",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "(.*[_:/-])?(run_command|bash|session_run|notebook_edit|write_file|write_to_file|edit_file|edit_lines|bulk_edits|replace_file_content|multi_replace_file_content|move_file|copy_file|delete_file|delete_path|write_binary|patch_binary|file_touch|extract_archive|create_archive|http_download|http_download_batch|s3_get|s3_get_batch|blob_append|extract_symbols|call_mcp_tool|CallMcpTool|callmcptool)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/omh hook --dialect antigravity pre-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/omh hook --dialect antigravity post-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./bin/omh hook --dialect antigravity stop",
+        "timeout": 5
+      }
+    ]
+  }
+}

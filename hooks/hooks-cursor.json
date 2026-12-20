@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "./bin/omh hook --dialect cursor session-start",
+        "timeout": 10
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "./bin/omh hook --dialect cursor user-prompt",
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "./bin/omh hook --dialect cursor pre-tool",
+        "timeout": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "./bin/omh hook --dialect cursor post-tool",
+        "timeout": 5
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "./bin/omh hook --dialect cursor post-tool-failure",
+        "timeout": 5
+      }
+    ],
+    "subagentStart": [
+      {
+        "command": "./bin/omh hook --dialect cursor subagent-start",
+        "timeout": 5
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "./bin/omh hook --dialect cursor subagent-stop",
+        "timeout": 5
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "./bin/omh hook --dialect cursor pre-compact",
+        "timeout": 10
+      }
+    ],
+    "stop": [
+      {
+        "command": "./bin/omh hook --dialect cursor stop",
+        "timeout": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "./bin/omh hook --dialect cursor session-end",
+        "timeout": 10
+      }
+    ]
+  }
+}

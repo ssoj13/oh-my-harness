@@ -1,0 +1,6 @@
+interface:
+  display_name: "External Context"
+  short_description: "Invoke parallel document-specialist agents for external web..."
+  default_prompt: "Use $external-context to execute the External Context workflow on this project."
+policy:
+  allow_implicit_invocation: true

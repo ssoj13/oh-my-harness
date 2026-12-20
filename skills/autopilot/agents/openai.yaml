@@ -1,0 +1,6 @@
+interface:
+  display_name: "Autopilot"
+  short_description: "Full autonomous execution from idea to working code"
+  default_prompt: "Use $autopilot to execute the Autopilot workflow on this project."
+policy:
+  allow_implicit_invocation: true

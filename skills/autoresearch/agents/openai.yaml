@@ -1,0 +1,6 @@
+interface:
+  display_name: "Autoresearch"
+  short_description: "Stateful single-mission improvement loop with strict..."
+  default_prompt: "Use $autoresearch to execute the Autoresearch workflow on this project."
+policy:
+  allow_implicit_invocation: true

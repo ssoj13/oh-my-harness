@@ -1,0 +1,6 @@
+interface:
+  display_name: "Project Session Manager"
+  short_description: "Worktree-first dev environment manager for issues, PRs, and..."
+  default_prompt: "Use $project-session-manager to execute the Project Session Manager workflow on this project."
+policy:
+  allow_implicit_invocation: true

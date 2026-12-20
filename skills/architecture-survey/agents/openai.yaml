@@ -1,0 +1,6 @@
+interface:
+  display_name: "Architecture Survey"
+  short_description: "Periodic architecture survey"
+  default_prompt: "Use $architecture-survey to execute the Architecture Survey workflow on this project."
+policy:
+  allow_implicit_invocation: true

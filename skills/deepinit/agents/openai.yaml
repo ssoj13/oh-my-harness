@@ -1,0 +1,6 @@
+interface:
+  display_name: "Deepinit"
+  short_description: "Deep codebase initialization with hierarchical AGENTS"
+  default_prompt: "Use $deepinit to execute the Deepinit workflow on this project."
+policy:
+  allow_implicit_invocation: true

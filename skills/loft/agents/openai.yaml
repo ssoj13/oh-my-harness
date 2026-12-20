@@ -1,0 +1,6 @@
+interface:
+  display_name: "Loft"
+  short_description: "Loft the shape before cutting steel"
+  default_prompt: "Use $loft to execute the Loft workflow on this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "omh": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/omh",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

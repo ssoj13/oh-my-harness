@@ -1,0 +1,11 @@
+/target
+
+# Locally built/cached release binaries (distributed via GitHub Releases, not git).
+/bin/*-*/
+
+# Project-local runtime state. `notes.md` is the user's scratch file, not part
+# of the plugin, and the rest is cache.
+/.omh/
+
+# OMC state from the reference plugin, if it ever runs in this tree.
+/.omc/

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wiki"
+  short_description: "Look something up on Wikipedia - a person, a place, an..."
+  default_prompt: "Use $wiki to execute the Wiki workflow on this project."
+policy:
+  allow_implicit_invocation: true

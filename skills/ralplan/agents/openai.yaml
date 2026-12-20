@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ralplan"
+  short_description: "Consensus planning entrypoint that auto-gates vague..."
+  default_prompt: "Use $ralplan to execute the Ralplan workflow on this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visual Verdict"
+  short_description: "Structured visual QA verdict for screenshot-to-reference..."
+  default_prompt: "Use $visual-verdict to execute the Visual Verdict workflow on this project."
+policy:
+  allow_implicit_invocation: true

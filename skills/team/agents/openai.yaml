@@ -1,0 +1,6 @@
+interface:
+  display_name: "Team"
+  short_description: "N coordinated agents on shared task list using Claude Code..."
+  default_prompt: "Use $team to execute the Team workflow on this project."
+policy:
+  allow_implicit_invocation: true

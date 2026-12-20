@@ -1,0 +1,6 @@
+interface:
+  display_name: "Minimal Code Discipline"
+  short_description: "YAGNI-ladder coding discipline for writing changes"
+  default_prompt: "Use $minimal-code-discipline to execute the Minimal Code Discipline workflow on this project."
+policy:
+  allow_implicit_invocation: true

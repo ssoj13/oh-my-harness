@@ -1,0 +1,6 @@
+interface:
+  display_name: "HUD"
+  short_description: "Install, remove, resize or explain the oh-my-harness status..."
+  default_prompt: "Use $hud to execute the HUD workflow on this project."
+policy:
+  allow_implicit_invocation: true

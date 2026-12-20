@@ -1,0 +1,6 @@
+interface:
+  display_name: "Graph"
+  short_description: "Deterministic DAG pipelines with a journal, so a run..."
+  default_prompt: "Use $graph to execute the Graph workflow on this project."
+policy:
+  allow_implicit_invocation: true

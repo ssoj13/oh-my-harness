@@ -1,0 +1,6 @@
+interface:
+  display_name: "Execute"
+  short_description: "Carry an approved task through to working, verified code"
+  default_prompt: "Use $execute to execute the Execute workflow on this project."
+policy:
+  allow_implicit_invocation: true

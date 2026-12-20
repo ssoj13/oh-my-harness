@@ -1,0 +1,6 @@
+interface:
+  display_name: "Minimal Prose Discipline"
+  short_description: "Writing-time discipline for the prose an agent speaks to a..."
+  default_prompt: "Use $minimal-prose-discipline to execute the Minimal Prose Discipline workflow on this project."
+policy:
+  allow_implicit_invocation: true

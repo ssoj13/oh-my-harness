@@ -1,0 +1,6 @@
+interface:
+  display_name: "Drydock"
+  short_description: "Lay the keel of the shipyard harness in any repo"
+  default_prompt: "Use $drydock to execute the Drydock workflow on this project."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review"
+  short_description: "Evaluate finished work for defects, risk, and simplification..."
+  default_prompt: "Use $review to execute the Review workflow on this project."
+policy:
+  allow_implicit_invocation: true

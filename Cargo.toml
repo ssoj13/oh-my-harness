@@ -1,0 +1,33 @@
+# oh-my-harness — Multi-host coding-agent plugin (Claude Code, Antigravity,
+# Codex, Cursor, and 23 MCP hosts) with a single native Rust runtime.
+#
+# The workspace is split so the MCP server and CLI reuse the event contract
+# without circular dependencies: `harness-core` owns hook I/O dialects, locked
+# state, graph/ultragoal/worktree runtimes, and path resolution; `harness-cli`
+# builds the `omh` binary every hook, status line, and MCP entry invokes.
+[workspace]
+members = ["crates/harness-core", "crates/harness-cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/ssoj13/oh-my-harness"
+
+[workspace.dependencies]
+clap = { version = "4.6.6", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+regex = "1.13.1"
+# Typed, scoped memory, shared with filesystem-mcp-rs rather than reimplemented.
+# By git, not by path: the plugin is installed by cloning this repository, and a
+# path to a sibling checkout would not exist on the machine doing the cloning.
+mem-rs = { git = "https://github.com/ssoj13/mem-rs" }
+
+# No LTO and default codegen units: the binary parses a little JSON and prints
+# a line, so its latency is process startup, not generated-code quality, and
+# LTO would only multiply build time. `strip` stays because the release binary
+# is packaged via GitHub Releases and debug symbols would bloat the archive.
+[profile.release]
+strip = true

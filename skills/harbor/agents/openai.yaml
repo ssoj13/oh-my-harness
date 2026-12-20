@@ -1,0 +1,6 @@
+interface:
+  display_name: "Harbor"
+  short_description: "Harbor intake for external work"
+  default_prompt: "Use $harbor to execute the Harbor workflow on this project."
+policy:
+  allow_implicit_invocation: true

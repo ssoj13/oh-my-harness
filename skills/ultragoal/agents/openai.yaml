@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ultragoal"
+  short_description: "Durable multi-story goal tracking that survives session..."
+  default_prompt: "Use $ultragoal to execute the Ultragoal workflow on this project."
+policy:
+  allow_implicit_invocation: true

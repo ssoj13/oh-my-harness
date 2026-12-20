@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oh-my-harness",
+  "version": "0.6.0",
+  "description": "Claude Code plugin with a native Rust runtime: hooks as a single compiled binary instead of per-event Node scripts.",
+  "author": {
+    "name": "ssoj13"
+  },
+  "homepage": "https://github.com/ssoj13/oh-my-harness",
+  "repository": "https://github.com/ssoj13/oh-my-harness",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "rust",
+    "hooks",
+    "orchestration"
+  ]
+}

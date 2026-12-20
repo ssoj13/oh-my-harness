@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ai Slop Cleaner"
+  short_description: "Clean AI-generated code slop with a regression-safe..."
+  default_prompt: "Use $ai-slop-cleaner to execute the Ai Slop Cleaner workflow on this project."
+policy:
+  allow_implicit_invocation: true

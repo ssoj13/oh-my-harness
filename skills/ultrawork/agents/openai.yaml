@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ultrawork"
+  short_description: "High-throughput parallel execution mode with selective test discipline and early compaction"
+  default_prompt: "Use $ultrawork to execute the Ultrawork workflow on this project."
+policy:
+  allow_implicit_invocation: true

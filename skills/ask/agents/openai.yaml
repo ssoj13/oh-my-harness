@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ask"
+  short_description: "Put a question to another model's CLI - Claude, Codex..."
+  default_prompt: "Use $ask to execute the Ask workflow on this project."
+policy:
+  allow_implicit_invocation: true

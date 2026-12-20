@@ -1,0 +1,6 @@
+interface:
+  display_name: "Trace"
+  short_description: "Evidence-driven tracing lane that orchestrates competing..."
+  default_prompt: "Use $trace to execute the Trace workflow on this project."
+policy:
+  allow_implicit_invocation: true

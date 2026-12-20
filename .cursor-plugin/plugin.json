@@ -1,0 +1,20 @@
+{
+  "name": "oh-my-harness",
+  "displayName": "oh-my-harness",
+  "version": "0.6.0",
+  "description": "Claude Code plugin with a native Rust runtime: hooks as a single compiled binary instead of per-event Node scripts.",
+  "author": {
+    "name": "ssoj13"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/ssoj13/oh-my-harness",
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "rust",
+    "hooks",
+    "orchestration"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-cursor.json"
+}

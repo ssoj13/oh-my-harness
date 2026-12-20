@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent Doc Discipline"
+  short_description: "Writing-time discipline for documents agents consume (the..."
+  default_prompt: "Use $agent-doc-discipline to execute the Agent Doc Discipline workflow on this project."
+policy:
+  allow_implicit_invocation: true

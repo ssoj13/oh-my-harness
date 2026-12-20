@@ -1,0 +1,6 @@
+interface:
+  display_name: "Configure Notifications"
+  short_description: "Set up Telegram, Discord, Slack or webhook notifications so..."
+  default_prompt: "Use $configure-notifications to execute the Configure Notifications workflow on this project."
+policy:
+  allow_implicit_invocation: true

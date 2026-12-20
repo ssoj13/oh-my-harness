@@ -1,0 +1,6 @@
+interface:
+  display_name: "Verify"
+  short_description: "Verify that a change really works before you claim completion"
+  default_prompt: "Use $verify to execute the Verify workflow on this project."
+policy:
+  allow_implicit_invocation: true

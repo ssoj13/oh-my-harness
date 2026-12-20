@@ -5,20 +5,21 @@
 #
 # This half also runs ON Windows: Claude Code's Bash tool is git-bash, where
 # `uname -s` reports MINGW64_NT-... rather than anything Windows-like. Mapping
-# that to the MSVC triple is what lets it find the committed prebuilt binary.
+# that to the MSVC triple is what lets it find or download the matching binary.
 #
-# CRITICAL: stdout belongs to the hook protocol - Claude Code parses it as JSON.
-# Diagnostics and the cargo build below go to stderr, where they land in the
-# hook log rather than corrupting the verdict.
+# CRITICAL: stdout belongs to the hook protocol - hosts parse it as JSON.
+# Diagnostics, downloads, and the cargo build below go to stderr, where they
+# land in the hook log rather than corrupting the verdict.
 set -eu
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 EXE=
+EXT=tar.gz
 case "$(uname -s)" in
   Darwin)               OS=apple-darwin ;;
   Linux)                OS=unknown-linux-gnu ;;
-  MINGW*|MSYS*|CYGWIN*) OS=pc-windows-msvc; EXE=.exe ;;
+  MINGW*|MSYS*|CYGWIN*) OS=pc-windows-msvc; EXE=.exe; EXT=zip ;;
   *)                    OS=unknown ;;
 esac
 case "$(uname -m)" in
@@ -53,24 +54,157 @@ fail_open() {
   exit 0
 }
 
-# 1. Binary shipped with the plugin, for the common case of a matching host.
+# 1. Binary shipped alongside the launcher (e.g. built via `bootstrap.py b`).
 BIN="$HERE/$TRIPLE/$NAME"
 [ -x "$BIN" ] && exec "$BIN" "$@"
 
-# 2. Stable copy in CLAUDE_PLUGIN_DATA / PLUGIN_DATA, which survives plugin
-#    updates: built by an earlier run of step 3, or placed there by `omh hud install`.
+# 2. Stable copy in CLAUDE_PLUGIN_DATA / PLUGIN_DATA, which survives plugin updates.
 CACHE="${CLAUDE_PLUGIN_DATA:-${PLUGIN_DATA:-}}"
 if [ -n "$CACHE" ] && [ -x "$CACHE/bin/$TRIPLE/$NAME" ]; then
   exec "$CACHE/bin/$TRIPLE/$NAME" "$@"
 fi
 
-# 2b. Working copy built by hand. Without this a source checkout rebuilds on
-#     every single hook invocation; refreshing it stays the developer's call.
+# 2b. Shared user install directory populated by `omh install` or an earlier download.
+USER_OMH=
+if [ -n "${HOME:-}" ]; then
+  USER_OMH="$HOME/.omh"
+  [ -x "$USER_OMH/bin/$TRIPLE/$NAME" ] && exec "$USER_OMH/bin/$TRIPLE/$NAME" "$@"
+fi
+
+# 2c. Working copy built by hand in a source checkout.
 if [ -x "$HERE/../target/release/$NAME" ]; then
   exec "$HERE/../target/release/$NAME" "$@"
 fi
 
-# 3. Build from source. First run only, and only when no prebuilt binary fits.
+DEST_ROOT="${CACHE:-$USER_OMH}"
+
+download_release() {
+  [ "${OMH_NO_DOWNLOAD:-0}" = "1" ] && return 1
+  [ -z "$DEST_ROOT" ] && return 1
+
+  case "$TRIPLE" in
+    aarch64-apple-darwin|x86_64-apple-darwin|x86_64-unknown-linux-gnu|x86_64-pc-windows-msvc) ;;
+    *) return 1 ;;
+  esac
+
+  MANIFEST="$HERE/../plugin.json"
+  [ -f "$MANIFEST" ] || return 1
+  VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$MANIFEST" | head -n 1)
+  [ -n "$VER" ] || return 1
+
+  FAIL_MARKER="$DEST_ROOT/.omh-download-failed-v$VER"
+  if [ -f "$FAIL_MARKER" ] && command -v find >/dev/null 2>&1; then
+    if [ -n "$(find "$FAIL_MARKER" -mmin -5 2>/dev/null || true)" ]; then
+      return 1
+    fi
+  fi
+
+  command -v curl >/dev/null 2>&1 || return 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    SHA_CMD="sha256sum"
+  elif command -v shasum >/dev/null 2>&1; then
+    SHA_CMD="shasum -a 256"
+  else
+    echo "[omh] cannot verify release checksum (no sha256sum/shasum on PATH)" >&2
+    return 1
+  fi
+
+  ASSET="omh-$TRIPLE.$EXT"
+  BASE_URL="https://github.com/ssoj13/oh-my-harness/releases/download/v$VER"
+  TMP_DIR=$(mktemp -d 2>/dev/null) || return 1
+
+  cleanup_tmp() {
+    rm -rf "$TMP_DIR" >/dev/null 2>&1 || true
+  }
+  mark_failed() {
+    mkdir -p "$DEST_ROOT" >/dev/null 2>&1 || true
+    touch "$FAIL_MARKER" >/dev/null 2>&1 || true
+    cleanup_tmp
+  }
+
+  echo "[omh] downloading $ASSET (v$VER) from GitHub Releases" >&2
+  if ! curl -fsSL --connect-timeout 5 --max-time 30 -o "$TMP_DIR/SHA256SUMS.txt" "$BASE_URL/SHA256SUMS.txt" >&2; then
+    mark_failed
+    return 1
+  fi
+  EXPECTED=$(awk -v f="$ASSET" '$2 == f || $2 == "*"f { print tolower($1); exit }' "$TMP_DIR/SHA256SUMS.txt")
+  if [ -z "$EXPECTED" ]; then
+    echo "[omh] $ASSET missing from SHA256SUMS.txt" >&2
+    mark_failed
+    return 1
+  fi
+
+  if ! curl -fsSL --connect-timeout 5 --max-time 60 -o "$TMP_DIR/$ASSET" "$BASE_URL/$ASSET" >&2; then
+    mark_failed
+    return 1
+  fi
+
+  ACTUAL=$($SHA_CMD "$TMP_DIR/$ASSET" | awk '{ print tolower($1) }')
+  if [ "$ACTUAL" != "$EXPECTED" ]; then
+    echo "[omh] checksum mismatch for $ASSET (expected $EXPECTED, got $ACTUAL)" >&2
+    mark_failed
+    return 1
+  fi
+
+  EXTRACT_DIR="$TMP_DIR/out"
+  mkdir -p "$EXTRACT_DIR" || { mark_failed; return 1; }
+  if [ "$EXT" = "tar.gz" ]; then
+    if ! tar -xzf "$TMP_DIR/$ASSET" -C "$EXTRACT_DIR" >&2; then
+      mark_failed
+      return 1
+    fi
+  else
+    if command -v unzip >/dev/null 2>&1; then
+      if ! unzip -q -o "$TMP_DIR/$ASSET" -d "$EXTRACT_DIR" >&2; then
+        mark_failed
+        return 1
+      fi
+    elif command -v powershell.exe >/dev/null 2>&1; then
+      WIN_ZIP=$(cygpath -w "$TMP_DIR/$ASSET" 2>/dev/null || printf '%s' "$TMP_DIR/$ASSET")
+      WIN_OUT=$(cygpath -w "$EXTRACT_DIR" 2>/dev/null || printf '%s' "$EXTRACT_DIR")
+      if ! powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '$WIN_ZIP' -DestinationPath '$WIN_OUT' -Force" >&2; then
+        mark_failed
+        return 1
+      fi
+    else
+      mark_failed
+      return 1
+    fi
+  fi
+
+  if [ ! -f "$EXTRACT_DIR/$NAME" ]; then
+    echo "[omh] $NAME not found inside $ASSET" >&2
+    mark_failed
+    return 1
+  fi
+
+  DEST_DIR="$DEST_ROOT/bin/$TRIPLE"
+  mkdir -p "$DEST_DIR" >&2 || { mark_failed; return 1; }
+  TMP_BIN="$DEST_DIR/.$NAME.$$"
+  if ! cp -f "$EXTRACT_DIR/$NAME" "$TMP_BIN" >&2; then
+    rm -f "$TMP_BIN" >/dev/null 2>&1 || true
+    mark_failed
+    return 1
+  fi
+  chmod +x "$TMP_BIN" >&2 || true
+  if ! mv -f "$TMP_BIN" "$DEST_DIR/$NAME" >&2; then
+    rm -f "$TMP_BIN" >/dev/null 2>&1 || true
+    mark_failed
+    return 1
+  fi
+
+  rm -f "$FAIL_MARKER" >/dev/null 2>&1 || true
+  cleanup_tmp
+  BIN="$DEST_DIR/$NAME"
+  return 0
+}
+
+# 3. Auto-download verified release binary (no Rust/C toolchain required).
+if download_release && [ -x "$BIN" ]; then
+  exec "$BIN" "$@"
+fi
+
+# 4. Build from source. First run only, and only when no release binary fits.
 if ! command -v cargo >/dev/null 2>&1; then
   echo "[omh] no prebuilt binary for $TRIPLE and cargo is not on PATH" >&2
   fail_open "$@"
@@ -83,13 +217,13 @@ if ! cargo build --release --quiet --manifest-path "$HERE/../Cargo.toml" >&2; th
 fi
 
 BUILT="$HERE/../target/release/$NAME"
-if [ -n "$CACHE" ]; then
-  mkdir -p "$CACHE/bin/$TRIPLE" >&2 || true
-  TMP_BIN="$CACHE/bin/$TRIPLE/.$NAME.$$"
-  if cp -f "$BUILT" "$TMP_BIN" >&2 && mv -f "$TMP_BIN" "$CACHE/bin/$TRIPLE/$NAME" >&2; then
-    [ -x "$CACHE/bin/$TRIPLE/$NAME" ] && exec "$CACHE/bin/$TRIPLE/$NAME" "$@"
+if [ -n "$DEST_ROOT" ]; then
+  mkdir -p "$DEST_ROOT/bin/$TRIPLE" >&2 || true
+  TMP_BIN="$DEST_ROOT/bin/$TRIPLE/.$NAME.$$"
+  if cp -f "$BUILT" "$TMP_BIN" >&2 && mv -f "$TMP_BIN" "$DEST_ROOT/bin/$TRIPLE/$NAME" >&2; then
+    [ -x "$DEST_ROOT/bin/$TRIPLE/$NAME" ] && exec "$DEST_ROOT/bin/$TRIPLE/$NAME" "$@"
   else
-    rm -f "$TMP_BIN" >&2 || true
+    rm -f "$TMP_BIN" >/dev/null 2>&1 || true
   fi
 fi
 
